@@ -159,6 +159,28 @@ html[dir=ltr] .lang-btn { order: -1; }
   box-shadow: 0 6px 20px rgba(0,0,0,.3); z-index: 20; max-width: 90vw; text-align: center;
 }
 
+/* نافذة خيارات الصنف (حار جدًا، نوع الحليب) */
+.opt-overlay {
+  position: fixed; inset: 0; z-index: 30; background: rgba(42,18,20,.45);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.opt-sheet {
+  background: #fff; border-radius: 18px; width: min(440px, 100%); padding: 18px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.3); display: grid; gap: 14px;
+}
+.opt-title { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 1.15rem; }
+.opt-title span { color: var(--muted); font-size: .95rem; }
+.opt-label { font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+.opt-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.opt-choice {
+  min-height: 64px; border-radius: 14px; border: 2px solid var(--line); background: var(--cream-soft);
+  font-weight: 700; font-size: 1.05rem; padding: 10px;
+}
+.opt-choice:hover, .opt-choice:focus-visible { border-color: var(--maroon); outline: none; }
+.opt-choice.active { background: var(--maroon); border-color: var(--maroon); color: #fff; }
+.opt-actions { display: flex; gap: 10px; justify-content: flex-end; }
+.opt-actions button { min-height: 44px; padding: 0 18px; border-radius: 12px; }
+
 .cart-bar { display: none; }
 
 /* ---------- الجوال ----------

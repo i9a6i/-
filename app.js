@@ -93,6 +93,7 @@
     'كاش + شبكة': 'Cash + Card', 'عرض الطلب': 'View order', 'إخفاء الطلب': 'Hide order', '{n} صنف': 'Items: {n}', 'الطلب فارغ': 'Order is empty', 'المبلغ كاش': 'Cash amount', 'على الشبكة': 'On card', 'ادفع الباقي {n} شبكة': 'Pay remaining {n} by card',
     'أدخل مبلغ الكاش (أقل من الإجمالي)': 'Enter the cash amount (less than the total)', 'كاش {n}': 'Cash {n}', 'شبكة {n}': 'Card {n}',
     'مبلغ الكاش أكبر من الإجمالي أو يساويه': 'Cash amount is equal to or more than the total',
+    'رجوع': 'Back', 'إضافة': 'Add',
   };
   const t = (s, vars) => {
     let r = lang === 'en' && EN[s] != null ? EN[s] : s;
@@ -100,7 +101,11 @@
     return r;
   };
   const menuById = Object.fromEntries(window.MENU.map((m) => [m.id, m]));
-  const itemName = (l) => (lang === 'en' && menuById[l.id] && menuById[l.id].en) || l.name;
+  const baseName = (l) => (lang === 'en' && menuById[l.id] && menuById[l.id].en) || l.name;
+  // الخيارات المختارة (غير الافتراضية) تظهر بين قوسين بعد اسم الصنف في الطلب والفاتورة
+  const modsText = (l) => (l.mods || []).map((x) => (lang === 'en' && x.en) || x.name).join(lang === 'en' ? ', ' : '، ');
+  const itemName = (l) => { const m = modsText(l); return m ? `${baseName(l)} (${m})` : baseName(l); };
+  const lineKey = (l) => l.key || l.id;
   const catLabel = (c) => (lang === 'en' && c.en) || c.name;
   const footerText = () => t(settings.footer);
 
@@ -128,7 +133,7 @@
 
   const overrides = load('bunni.menu', {}); // { id: { price, hidden } }
   let orders = load('bunni.orders', []);
-  let cart = []; // { id, name, price, qty }
+  let cart = []; // { key, id, name, price, qty, mods? }
   let cat = 'all';
   let pay = 'cash';
 
@@ -264,7 +269,7 @@
   function renderGrid() {
     const grid = $('#grid'); grid.replaceChildren();
     for (const m of visibleItems()) {
-      const inCart = cart.find((l) => l.id === m.id);
+      const inCartQty = cart.filter((l) => l.id === m.id).reduce((n, l) => n + l.qty, 0);
       const pic = m.img
         ? el('img', { class: 'pic' + (m.img.startsWith('illus/') ? ' illus' : ''), src: 'img/' + m.img, alt: '', loading: 'lazy' })
         : el('div', { class: 'pic ph ' + m.cat }, [
@@ -273,25 +278,62 @@
             el('small', { text: t(m.cat === 'cold' ? 'بارد' : 'حار') }),
           ]);
       grid.append(
-        el('button', { class: 'tile', onclick: () => addToCart(m) }, [
+        el('button', { class: 'tile', onclick: () => (m.options ? openOptions(m) : addToCart(m)) }, [
           pic,
           m.img && (m.cat === 'hot' || m.cat === 'cold') ? el('span', { class: 'temp ' + m.cat, text: t(m.cat === 'cold' ? 'بارد' : 'حار') }) : null,
-          inCart ? el('span', { class: 'badge', text: inCart.qty }) : null,
+          inCartQty ? el('span', { class: 'badge', text: inCartQty }) : null,
           el('div', { class: 'meta' }, [el('span', { class: 'name', text: itemName(m) }), el('span', { class: 'price', text: money(m.price) + ' ' + t('ر.س') })]),
         ])
       );
     }
   }
 
-  function addToCart(m) {
-    const line = cart.find((l) => l.id === m.id);
+  function addToCart(m, mods = []) {
+    const key = [m.id, ...mods.map((x) => x.name)].join('|');
+    const line = cart.find((l) => lineKey(l) === key);
     if (line) line.qty++;
-    else cart.push({ id: m.id, name: m.name, price: m.price, qty: 1 });
+    else cart.push({ key, id: m.id, name: m.name, price: m.price, qty: 1, ...(mods.length ? { mods } : {}) });
     renderCart(); renderGrid();
   }
 
+  // نافذة خيارات الصنف. مجموعة وحدة: الضغط على الخيار يضيفه مباشرة. أكثر من مجموعة: اختر ثم «إضافة».
+  function openOptions(m) {
+    const picked = m.options.map(() => 0);
+    const close = () => { ov.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    const add = () => {
+      const mods = m.options.map((g, i) => (picked[i] ? g.choices[picked[i]] : null)).filter(Boolean)
+        .map((c) => ({ name: c.name, en: c.en }));
+      close(); addToCart(m, mods);
+    };
+    const single = m.options.length === 1;
+    const groups = m.options.map((g, gi) => {
+      const row = el('div', { class: 'opt-choices' });
+      const draw = () => row.replaceChildren(...g.choices.map((c, ci) => el('button', {
+        class: 'opt-choice' + (!single && picked[gi] === ci ? ' active' : ''),
+        text: (lang === 'en' && c.en) || c.name,
+        onclick: () => { picked[gi] = ci; if (single) add(); else draw(); },
+      })));
+      draw();
+      return el('div', { class: 'opt-group' }, [el('div', { class: 'opt-label', text: (lang === 'en' && g.en) || g.name }), row]);
+    });
+    const ov = el('div', { class: 'opt-overlay', onclick: (e) => { if (e.target === ov) close(); } }, [
+      el('div', { class: 'opt-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': itemName(m) }, [
+        el('div', { class: 'opt-title' }, [el('b', { text: itemName(m) }), el('span', { text: money(m.price) + ' ' + t('ر.س') })]),
+        ...groups,
+        el('div', { class: 'opt-actions' }, [
+          el('button', { class: 'secondary', text: t('رجوع'), onclick: close }),
+          single ? null : el('button', { class: 'primary', text: t('إضافة'), onclick: add }),
+        ]),
+      ]),
+    ]);
+    document.body.append(ov);
+    document.addEventListener('keydown', onKey);
+    ov.querySelector('.opt-choice').focus();
+  }
+
   function changeQty(id, d) {
-    const line = cart.find((l) => l.id === id);
+    const line = cart.find((l) => lineKey(l) === id);
     if (!line) return;
     line.qty += d;
     if (line.qty <= 0) cart = cart.filter((l) => l !== line);
@@ -312,9 +354,9 @@
         el('div', { class: 'line' }, [
           el('div', { class: 'ln' }, [el('b', { text: itemName(l) }), el('small', { text: money(l.price) + ' ' + t('ر.س') })]),
           el('div', { class: 'qty' }, [
-            el('button', { text: '−', 'aria-label': t('إنقاص'), onclick: () => changeQty(l.id, -1) }),
+            el('button', { text: '−', 'aria-label': t('إنقاص'), onclick: () => changeQty(lineKey(l), -1) }),
             el('span', { text: l.qty }),
-            el('button', { text: '+', 'aria-label': t('زيادة'), onclick: () => changeQty(l.id, 1) }),
+            el('button', { text: '+', 'aria-label': t('زيادة'), onclick: () => changeQty(lineKey(l), 1) }),
           ]),
           el('div', { class: 'lt', text: money(l.price * l.qty) }),
         ])

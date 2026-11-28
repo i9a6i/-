@@ -7,14 +7,22 @@ window.CATEGORIES = [
   { id: 'food', en: 'Food', name: 'أكل' },
 ];
 
+// خيارات الأصناف: أول خيار في كل مجموعة هو الافتراضي (ما يُطبع على الفاتورة).
+// الضغط على صنف له خيارات يفتح نافذة اختيار قبل إضافته للطلب.
+const HEAT = { name: 'الحرارة', en: 'Temperature', choices: [{ name: 'عادي', en: 'Regular' }, { name: 'حار جدًا', en: 'Extra hot' }] };
+const MILK = { name: 'الحليب', en: 'Milk', choices: [
+  { name: 'حليب عادي', en: 'Regular milk' }, { name: 'حليب فانيلا', en: 'Vanilla milk' },
+  { name: 'حليب كوكونت', en: 'Coconut milk' }, { name: 'حليب لوز', en: 'Almond milk' },
+] };
+
 window.MENU = [
   // HOT
   { id: 'h-espresso', en: 'Espresso', icon: '☕', cat: 'hot', name: 'إسبريسو', price: 10, img: 'illus/h-espresso.jpg' },
   { id: 'h-americano', en: 'Americano', icon: '☕', cat: 'hot', name: 'أمريكانو', price: 10, img: 'illus/h-americano.jpg' },
   { id: 'h-cortado', en: 'Cortado', icon: '☕', cat: 'hot', name: 'كورتادو', price: 12, img: 'illus/h-cortado.jpg' },
-  { id: 'h-flatwhite', en: 'Flat White', icon: '☕', cat: 'hot', name: 'فلات وايت', price: 13, img: 'illus/h-flatwhite.jpg' },
-  { id: 'h-cappuccino', en: 'Cappuccino', icon: '☕', cat: 'hot', name: 'كابوتشينو', price: 14, img: 'illus/h-cappuccino.jpg' },
-  { id: 'h-latte', en: 'Latte', icon: '☕', cat: 'hot', name: 'لاتيه', price: 13, img: 'illus/h-latte.jpg' },
+  { id: 'h-flatwhite', en: 'Flat White', icon: '☕', cat: 'hot', name: 'فلات وايت', price: 13, img: 'illus/h-flatwhite.jpg', options: [HEAT] },
+  { id: 'h-cappuccino', en: 'Cappuccino', icon: '☕', cat: 'hot', name: 'كابوتشينو', price: 14, img: 'illus/h-cappuccino.jpg', options: [HEAT] },
+  { id: 'h-latte', en: 'Latte', icon: '☕', cat: 'hot', name: 'لاتيه', price: 13, img: 'illus/h-latte.jpg', options: [HEAT] },
   { id: 'h-turkish', en: 'Turkish Coffee', icon: '🫖', cat: 'hot', name: 'قهوة تركية', price: 8, img: 'illus/h-turkish.jpg' },
   { id: 'h-italian', en: 'Italian', icon: '☕', cat: 'hot', name: 'ايطالي', price: 10, img: 'illus/h-italian.jpg' },
   { id: 'h-hotchoc', en: 'Hot Chocolate', icon: '🍫', cat: 'hot', name: 'هوت تشوكليت', price: 10, img: 'illus/h-hotchoc.jpg' },
@@ -25,11 +33,11 @@ window.MENU = [
   { id: 'c-spanish', en: 'Iced Spanish Latte', icon: '🥛', cat: 'cold', name: 'سبانش لاتيه بارد', price: 15, img: 'illus/c-spanish.jpg' },
   { id: 'c-latte', en: 'Iced Latte', icon: '🧋', cat: 'cold', name: 'آيس لاتيه', price: 13, img: 'illus/c-latte.jpg' },
   { id: 'c-americano', en: 'Iced Americano', icon: '🥤', cat: 'cold', name: 'آيس أمريكانو', price: 11, img: 'illus/c-americano.jpg' },
-  { id: 'c-matcha', en: 'Matcha', icon: '🍵', cat: 'cold', name: 'ماتشا', price: 14, img: 'illus/c-matcha.jpg' },
+  { id: 'c-matcha', en: 'Matcha', icon: '🍵', cat: 'cold', name: 'ماتشا', price: 14, img: 'illus/c-matcha.jpg', options: [MILK] },
   { id: 'c-mojito', en: 'Mojito', icon: '🍹', cat: 'cold', name: 'موهيتو', price: 10, img: 'illus/c-mojito.jpg' },
   { id: 'c-karkade', en: 'Hibiscus', icon: '🌺', cat: 'cold', name: 'كركديه', price: 8, img: 'illus/c-karkade.jpg' },
   { id: 'c-v60', en: 'Iced V60', icon: '⏳', cat: 'cold', name: 'Iced V60', price: 15, img: 'illus/c-v60.jpg' },
-  { id: 'c-today', en: 'Coffee of the Day', icon: '🥤', cat: 'cold', name: 'قهوة اليوم', price: 8, img: 'illus/c-today.jpg' },
+  { id: 'c-today', en: 'Adham', icon: '🥤', cat: 'cold', name: 'أدهم', price: 8, img: 'illus/c-today.jpg' },
   { id: 'c-redeye', en: 'Red Eye', icon: '⚡', cat: 'cold', name: 'ريد آي', price: 22, img: 'illus/c-redeye.jpg' },
   { id: 'c-water', en: 'Water', icon: '💧', cat: 'cold', name: 'موية', price: 1 },
   // SWEETS

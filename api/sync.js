@@ -35,7 +35,10 @@ function message(ev, stats) {
   const at = L.clock(ev.ts);
   if (ev.type === 'order') {
     const lines = [`🧾 طلب #${d.no}${d.pager ? ' — 📟 بيجر ' + d.pager : ''} — ${at}`];
-    for (const l of d.items || []) lines.push(`• ${l.name} ×${l.qty} = ${L.fmt(l.price * l.qty)}`);
+    for (const l of d.items || []) {
+      const mods = Array.isArray(l.mods) && l.mods.length ? ` (${l.mods.map((x) => x.name).join('، ')})` : '';
+      lines.push(`• ${l.name}${mods} ×${l.qty} = ${L.fmt(l.price * l.qty)}`);
+    }
     if (d.disc) lines.push(`خصم: -${L.fmt(d.disc)}`);
     lines.push(`الإجمالي: ${L.fmt(d.total)} ر.س (${payText(d)})`);
     if (d.received) lines.push(`المستلم: ${L.fmt(d.received)} — الباقي: ${L.fmt(d.change)}`);
