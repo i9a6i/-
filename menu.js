@@ -26,6 +26,7 @@ window.MENU = [
   { id: 'c-latte', en: 'Iced Latte', icon: '🧋', cat: 'cold', name: 'آيس لاتيه', price: 13, img: 'illus/c-latte.jpg' },
   { id: 'c-americano', en: 'Iced Americano', icon: '🥤', cat: 'cold', name: 'آيس أمريكانو', price: 11, img: 'illus/c-americano.jpg' },
   { id: 'c-matcha', en: 'Matcha', icon: '🍵', cat: 'cold', name: 'ماتشا', price: 14, img: 'illus/c-matcha.jpg' },
+  { id: 'c-bunnicha', en: 'Bunni Cha', icon: '🍵', cat: 'cold', name: 'بني تشا', price: 18, img: 'illus/c-bunnicha.jpg' },
   { id: 'c-mojito', en: 'Mojito', icon: '🍹', cat: 'cold', name: 'موهيتو', price: 10, img: 'illus/c-mojito.jpg' },
   { id: 'c-karkade', en: 'Hibiscus', icon: '🌺', cat: 'cold', name: 'كركديه', price: 8, img: 'illus/c-karkade.jpg' },
   { id: 'c-v60', en: 'Iced V60', icon: '⏳', cat: 'cold', name: 'Iced V60', price: 15, img: 'illus/c-v60.jpg' },
