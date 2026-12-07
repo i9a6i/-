@@ -9,13 +9,14 @@
 //   orders:<day>  (hash)  رقم الطلب الداخلي -> JSON الطلب (الإلغاء يحدّث نفس الحقل)
 //   log           (list)  أحدث 2000 حدث، الأحدث أولاً
 //   menu          (string) JSON تعديلات المنيو الحالية
+//   stock         (string) JSON مخزون الحلا الحالي { id: { n, name } }
 //   seen          (set)   معرّفات الأحداث المحفوظة، حتى لا يتكرر الحدث عند إعادة الإرسال
 
 const L = require('./_lib');
 
 const MAX_EVENTS = 200;
 const LOG_KEEP = 2000;
-const TYPES = ['order', 'void', 'menu', 'open'];
+const TYPES = ['order', 'void', 'menu', 'open', 'stock'];
 const PAY = { cash: 'كاش', card: 'شبكة', split: 'كاش + شبكة' };
 const payText = (d) => d.pay === 'split' ? `كاش ${L.fmt(d.cash)} + شبكة ${L.fmt(d.card)}` : (PAY[d.pay] || d.pay);
 
@@ -26,6 +27,7 @@ function summary(ev) {
   if (ev.type === 'void') return `إلغاء الطلب #${d.no}`;
   if (ev.type === 'menu') return d.text || 'تعديل المنيو';
   if (ev.type === 'open') return 'فتح الكاشير';
+  if (ev.type === 'stock') return 'مخزون: ' + (d.text || '');
   return ev.type;
 }
 
@@ -45,6 +47,11 @@ function message(ev, stats) {
   if (ev.type === 'void') return `❌ إلغاء الطلب #${d.no} (${L.fmt(d.total)} ر.س) — ${at}\n\n` + L.statsLine(stats);
   if (ev.type === 'menu') return `🛠 تعديل المنيو — ${at}\n${d.text || ''}`;
   if (ev.type === 'open') return `🟢 فتح الكاشير — ${at}\n\n` + L.statsLine(stats);
+  if (ev.type === 'stock') {
+    const out = (d.soldOut || []).length ? `⚠️ نفذ: ${d.soldOut.join('، ')}` : '';
+    if (d.silent) return out || null;                       // نقص عادي مع الطلب: لا رسالة إلا عند النفاد
+    return `🍰 تحديث مخزون الحلا — ${at}\n${d.text || ''}` + (out ? '\n' + out : '');
+  }
   return null;
 }
 
@@ -82,7 +89,12 @@ module.exports = async (req, res) => {
         if (e.type === 'menu' && d.overrides && typeof d.overrides === 'object') {
           cmds.push(['SET', 'menu', JSON.stringify(d.overrides)]);
         }
-        cmds.push(['LPUSH', 'log', JSON.stringify({ id: e.id, type: e.type, ts: e.ts || Date.now(), text: summary(e) })]);
+        if (e.type === 'stock' && d.stock && typeof d.stock === 'object') {
+          cmds.push(['SET', 'stock', JSON.stringify(d.stock)]);
+        }
+        if (!(e.type === 'stock' && d.silent)) {                 // نقص المخزون مع كل طلب لا يملأ السجل
+          cmds.push(['LPUSH', 'log', JSON.stringify({ id: e.id, type: e.type, ts: e.ts || Date.now(), text: summary(e) })]);
+        }
       }
       if (cmds.length) {
         cmds.push(['LTRIM', 'log', '0', String(LOG_KEEP - 1)]);

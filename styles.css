@@ -269,3 +269,15 @@ html[dir=ltr] .lang-btn { order: -1; }
 .tile .pic.illus { object-fit: contain; background: #f3dbc3; padding: 4px; }
 .tile .temp { position: absolute; top: 8px; inset-inline-end: 8px; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; color: #fff; background: var(--maroon); }
 .tile .temp.cold { background: #3f78ad; }
+
+/* مخزون الحلا */
+.tile .stock { position: absolute; top: 8px; inset-inline-end: 8px; font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 99px; background: #2f7d4f; color: #fff; }
+.tile .stock.low { background: #c77a12; }
+.tile .stock.out { background: #b3261e; }
+.tile.soldout { cursor: not-allowed; }
+.tile.soldout .pic, .tile.soldout .meta { filter: grayscale(1) blur(1.2px); opacity: .45; }
+.tile.soldout:active { transform: none; }
+.stock-row .input { width: 90px; text-align: center; }
+.stock-row.out .n { color: #b3261e; }
+.secondary.small { padding: 6px 10px; font-size: 14px; }
+@media (max-width: 760px) { .tile .stock { top: 5px; font-size: 10px; padding: 1px 6px; } }
