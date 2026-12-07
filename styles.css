@@ -271,16 +271,18 @@ html[dir=ltr] .lang-btn { order: -1; }
 .tile .temp.cold { background: #3f78ad; }
 
 /* مخزون الحلا */
-.tile .stock { position: absolute; top: 8px; inset-inline-end: 8px; font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 99px; background: #2f7d4f; color: #fff; }
+.tile .price-row { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
+.tile .price-row:has(.stock) .price { font-size: 14px; padding: 2px 8px; }
+.tile .stock { font-size: 14px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: #2f7d4f; color: #fff; white-space: nowrap; }
 .tile .stock.low { background: #c77a12; }
 .tile .stock.out { background: #b3261e; }
 .tile.soldout { cursor: not-allowed; }
-.tile.soldout .pic, .tile.soldout .meta { filter: grayscale(1) blur(1.2px); opacity: .45; }
+.tile.soldout .pic, .tile.soldout .name, .tile.soldout .price { filter: grayscale(1) blur(1.2px); opacity: .45; }
 .tile.soldout:active { transform: none; }
 .stock-row .input { width: 90px; text-align: center; }
 .stock-row.out .n { color: #b3261e; }
 .secondary.small { padding: 6px 10px; font-size: 14px; }
-@media (max-width: 760px) { .tile .stock { top: 5px; font-size: 10px; padding: 1px 6px; } }
+@media (max-width: 760px) { .tile .stock { font-size: 12px; padding: 1px 7px; } }
 
 /* تنبيهات المخزون */
 .stock-bar { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 14px 0; padding: 8px 12px; border-radius: 12px; background: #fff4e0; border: 1.5px solid #f0c27a; font-weight: 700; font-size: 14px; }

@@ -92,7 +92,7 @@
     'المستلم': 'Received', 'الباقي': 'Change',
     'كاش + شبكة': 'Cash + Card', 'قرب يخلص': 'Running low', 'تنبيه: حلا نفذ': 'Alert: dessert sold out',
     'تنبيه: الحلا قرب يخلص': 'Alert: dessert running low', '{n} نفذ — باقي 0': '{n} is sold out — 0 left',
-    '{n}: باقي {k} فقط': '{n}: only {k} left', 'تمام': 'OK', 'نبّهني لما يبقى من الحلا': 'Alert me when a dessert is down to', 'نفذ': 'Sold out', 'متبقي {n}': '{n} left', '{n} نفذ': '{n} is sold out',
+    '{n}: باقي {k} فقط': '{n}: only {k} left', 'تمام': 'OK', 'نبّهني لما يبقى من الحلا': 'Alert me when a dessert is down to', 'نفذ': 'Sold out', 'متبقي {n}': '{n} left', 'باقي {n}': '{n} left', '{n} نفذ': '{n} is sold out',
     'ما بقي من {n} إلا {k}': 'Only {k} {n} left', 'الكمية': 'Quantity', 'غير محدود': 'unlimited',
     'رجوع من الطلب الملغي #{n}': 'Returned from voided order #{n}', 'مخزون الحلا': 'Dessert stock',
     'اكتب عدد القطع الموجودة لكل حلا (من الصينية). ينقص تلقائياً مع كل طلب، وإذا وصل صفر يظهر "نفذ" ولا يمكن طلبه. اتركه فاضي = غير محدود.': 'Enter how many pieces of each dessert you have. It goes down with every order; at zero it shows "Sold out" and cannot be ordered. Leave empty = unlimited.', 'عرض الطلب': 'View order', 'إخفاء الطلب': 'Hide order', '{n} صنف': 'Items: {n}', 'الطلب فارغ': 'Order is empty', 'المبلغ كاش': 'Cash amount', 'على الشبكة': 'On card', 'ادفع الباقي {n} شبكة': 'Pay remaining {n} by card',
@@ -345,10 +345,15 @@
       grid.append(
         el('button', { class: 'tile' + (out ? ' soldout' : ''), onclick: () => addToCart(m), 'aria-disabled': out ? 'true' : null }, [
           pic,
-          left !== null ? el('span', { class: 'stock' + (out ? ' out' : left <= lowLimit() ? ' low' : ''), text: out ? t('نفذ') : t('متبقي {n}', { n: left }) }) : null,
           m.img && (m.cat === 'hot' || m.cat === 'cold') ? el('span', { class: 'temp ' + m.cat, text: t(m.cat === 'cold' ? 'بارد' : 'حار') }) : null,
           inCart ? el('span', { class: 'badge', text: inCart.qty }) : null,
-          el('div', { class: 'meta' }, [el('span', { class: 'name', text: itemName(m) }), el('span', { class: 'price', text: money(m.price) + ' ' + t('ر.س') })]),
+          el('div', { class: 'meta' }, [
+            el('span', { class: 'name', text: itemName(m) }),
+            el('div', { class: 'price-row' }, [
+              el('span', { class: 'price', text: money(m.price) + ' ' + t('ر.س') }),
+              left !== null ? el('span', { class: 'stock' + (out ? ' out' : left <= lowLimit() ? ' low' : ''), text: out ? t('نفذ') : t('باقي {n}', { n: left }) }) : null,
+            ]),
+          ]),
         ])
       );
     }
