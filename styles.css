@@ -281,3 +281,15 @@ html[dir=ltr] .lang-btn { order: -1; }
 .stock-row.out .n { color: #b3261e; }
 .secondary.small { padding: 6px 10px; font-size: 14px; }
 @media (max-width: 760px) { .tile .stock { top: 5px; font-size: 10px; padding: 1px 6px; } }
+
+/* تنبيهات المخزون */
+.stock-bar { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 14px 0; padding: 8px 12px; border-radius: 12px; background: #fff4e0; border: 1.5px solid #f0c27a; font-weight: 700; font-size: 14px; }
+.stock-bar .low { color: #9a5a00; }
+.stock-bar .out { color: #b3261e; }
+.stock-alert { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(42,18,20,.45); padding: 20px; }
+.stock-alert .sa-card { width: min(420px, 100%); background: #fff; border-radius: 18px; padding: 20px; border-top: 8px solid #e0951e; box-shadow: 0 16px 40px rgba(0,0,0,.3); display: grid; gap: 10px; text-align: center; }
+.stock-alert.danger .sa-card { border-top-color: #b3261e; }
+.stock-alert h3 { margin: 0; font-size: 21px; }
+.stock-alert #stockAlertBody { font-size: 19px; font-weight: 800; display: grid; gap: 6px; }
+.stock-alert .primary { margin-top: 6px; }
+@media (max-width: 760px) { .stock-bar { margin: 6px 10px 0; font-size: 13px; } }

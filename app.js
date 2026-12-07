@@ -32,7 +32,7 @@
   const payParts = (o) => o.pay === 'split' ? { cash: Number(o.cash) || 0, card: Number(o.card) || 0 }
     : o.pay === 'card' ? { cash: 0, card: o.total } : { cash: o.total, card: 0 };
   const settings = Object.assign(
-    { shop: 'BNY', footer: 'شكراً لزيارتكم', vat: false, vatNo: '', printMode: 'airprint', prepCopy: true, receiptLang: 'en', paper: '80', ip: '', pagers: 20, cloudKey: '' },
+    { shop: 'BNY', footer: 'شكراً لزيارتكم', vat: false, vatNo: '', printMode: 'airprint', prepCopy: true, receiptLang: 'en', paper: '80', ip: '', pagers: 20, cloudKey: '', lowStock: 3 },
     load('bunni.settings', {})
   );
 
@@ -90,7 +90,9 @@
     'الطلبات مطابقة للسحابة': 'Orders match the cloud',
     'المبلغ المستلم': 'Cash received', 'الباقي للزبون': 'Change due', 'مضبوط': 'Exact', 'ناقص {n}': 'Short {n}',
     'المستلم': 'Received', 'الباقي': 'Change',
-    'كاش + شبكة': 'Cash + Card', 'نفذ': 'Sold out', 'متبقي {n}': '{n} left', '{n} نفذ': '{n} is sold out',
+    'كاش + شبكة': 'Cash + Card', 'قرب يخلص': 'Running low', 'تنبيه: حلا نفذ': 'Alert: dessert sold out',
+    'تنبيه: الحلا قرب يخلص': 'Alert: dessert running low', '{n} نفذ — باقي 0': '{n} is sold out — 0 left',
+    '{n}: باقي {k} فقط': '{n}: only {k} left', 'تمام': 'OK', 'نبّهني لما يبقى من الحلا': 'Alert me when a dessert is down to', 'نفذ': 'Sold out', 'متبقي {n}': '{n} left', '{n} نفذ': '{n} is sold out',
     'ما بقي من {n} إلا {k}': 'Only {k} {n} left', 'الكمية': 'Quantity', 'غير محدود': 'unlimited',
     'رجوع من الطلب الملغي #{n}': 'Returned from voided order #{n}', 'مخزون الحلا': 'Dessert stock',
     'اكتب عدد القطع الموجودة لكل حلا (من الصينية). ينقص تلقائياً مع كل طلب، وإذا وصل صفر يظهر "نفذ" ولا يمكن طلبه. اتركه فاضي = غير محدود.': 'Enter how many pieces of each dessert you have. It goes down with every order; at zero it shows "Sold out" and cannot be ordered. Leave empty = unlimited.', 'عرض الطلب': 'View order', 'إخفاء الطلب': 'Hide order', '{n} صنف': 'Items: {n}', 'الطلب فارغ': 'Order is empty', 'المبلغ كاش': 'Cash amount', 'على الشبكة': 'On card', 'ادفع الباقي {n} شبكة': 'Pay remaining {n} by card',
@@ -260,6 +262,53 @@
     queue('stock', { stock: stockSnapshot(), text, soldOut, silent });
   }
 
+  const lowLimit = () => Math.max(0, parseInt(settings.lowStock, 10) || 0);
+
+  // شريط ثابت فوق المنيو: الحلا اللي قرب يخلص أو خلص
+  function renderStockBar() {
+    const bar = $('#stockBar');
+    const ids = Object.keys(stock).filter((id) => stock[id] <= lowLimit());
+    bar.hidden = !ids.length;
+    if (!ids.length) return;
+    const nm = (id) => { const m = window.MENU.find((x) => x.id === id); return m ? itemName(m) : id; };
+    const out = ids.filter((id) => stock[id] <= 0), low = ids.filter((id) => stock[id] > 0).sort((a, b) => stock[a] - stock[b]);
+    bar.replaceChildren(...[
+      low.length ? el('span', { class: 'low', text: '⚠️ ' + t('قرب يخلص') + ': ' + low.map((id) => `${nm(id)} (${stock[id]})`).join('، ') }) : null,
+      out.length ? el('span', { class: 'out', text: '⛔ ' + t('نفذ') + ': ' + out.map(nm).join('، ') }) : null,
+    ].filter(Boolean));
+  }
+
+  // تنبيه يبقى ظاهر حتى يضغط الكاشير "تمام"، مع صوت قصير
+  function stockAlert(lines, danger) {
+    const box = $('#stockAlert');
+    $('#stockAlertTitle').textContent = danger ? '⛔ ' + t('تنبيه: حلا نفذ') : '⚠️ ' + t('تنبيه: الحلا قرب يخلص');
+    $('#stockAlertBody').replaceChildren(...lines.map((l) => el('div', { text: l })));
+    box.classList.toggle('danger', danger);
+    box.hidden = false;
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.22].forEach((d, i) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.frequency.value = danger ? 520 - i * 120 : 880; o.connect(g); g.connect(ac.destination);
+        g.gain.setValueAtTime(0.18, ac.currentTime + d); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + d + 0.18);
+        o.start(ac.currentTime + d); o.stop(ac.currentTime + d + 0.2);
+      });
+    } catch {}
+    if (navigator.vibrate) navigator.vibrate(danger ? [120, 80, 120] : 120);
+  }
+
+  // بعد كل طلب: نبّه عن اللي خلص، واللي وصل حد التنبيه أو أقل
+  function checkStockAlerts(ids) {
+    const nm = (id) => { const m = window.MENU.find((x) => x.id === id); return m ? itemName(m) : id; };
+    const out = ids.filter((id) => stock[id] <= 0);
+    const low = ids.filter((id) => stock[id] > 0 && stock[id] <= lowLimit());
+    if (!out.length && !low.length) return;
+    stockAlert([
+      ...out.map((id) => t('{n} نفذ — باقي 0', { n: nm(id) })),
+      ...low.map((id) => t('{n}: باقي {k} فقط', { n: nm(id), k: stock[id] })),
+    ], out.length > 0);
+  }
+
   const items = () => window.MENU.map((m) => ({ ...m, ...(overrides[m.id] || {}) }));
   const visibleItems = () => items().filter((m) => !m.hidden && (cat === 'all' || m.cat === cat));
 
@@ -280,6 +329,7 @@
   }
 
   function renderGrid() {
+    renderStockBar();
     const grid = $('#grid'); grid.replaceChildren();
     for (const m of visibleItems()) {
       const inCart = cart.find((l) => l.id === m.id);
@@ -295,7 +345,7 @@
       grid.append(
         el('button', { class: 'tile' + (out ? ' soldout' : ''), onclick: () => addToCart(m), 'aria-disabled': out ? 'true' : null }, [
           pic,
-          left !== null ? el('span', { class: 'stock' + (out ? ' out' : left <= 3 ? ' low' : ''), text: out ? t('نفذ') : t('متبقي {n}', { n: left }) }) : null,
+          left !== null ? el('span', { class: 'stock' + (out ? ' out' : left <= lowLimit() ? ' low' : ''), text: out ? t('نفذ') : t('متبقي {n}', { n: left }) }) : null,
           m.img && (m.cat === 'hot' || m.cat === 'cold') ? el('span', { class: 'temp ' + m.cat, text: t(m.cat === 'cold' ? 'بارد' : 'حار') }) : null,
           inCart ? el('span', { class: 'badge', text: inCart.qty }) : null,
           el('div', { class: 'meta' }, [el('span', { class: 'name', text: itemName(m) }), el('span', { class: 'price', text: money(m.price) + ' ' + t('ر.س') })]),
@@ -460,6 +510,7 @@
       const soldOut = [];
       for (const l of sold) { stock[l.id] = Math.max(0, stock[l.id] - l.qty); if (stock[l.id] === 0) soldOut.push(l.name); }
       saveStock(sold.map((l) => `${l.name}: ${stock[l.id]}`).join('، '), soldOut, true);
+      checkStockAlerts(sold.map((l) => l.id));
     }
     resetCart();
     await printOrder(order);
@@ -761,6 +812,7 @@
     $('#setVat').checked = settings.vat; $('#setVatNo').value = settings.vatNo;
     $('#setPrintMode').value = settings.printMode; $('#setPrepCopy').checked = settings.prepCopy; $('#setReceiptLang').value = settings.receiptLang; $('#setPaper').value = settings.paper; $('#setIp').value = settings.ip;
     $('#setPagers').value = settings.pagers;
+    $('#setLowStock').value = settings.lowStock;
     $('#setCloudKey').value = settings.cloudKey;
     renderCloudStatus(); renderTgStatus();
     updatePrintHint();
@@ -838,6 +890,11 @@
     });
     $('#tgTest').addEventListener('click', async () => { if (await tgAction('test')) toast(t('أُرسلت رسالة تجريبية')); });
     $('#tgSummary').addEventListener('click', async () => { await flush(); if (await tgAction('summary', { day: dayKey() })) toast(t('أُرسل ملخص اليوم')); });
+    $('#setLowStock').addEventListener('change', (e) => {
+      settings.lowStock = Math.min(50, Math.max(0, parseInt(e.target.value, 10) || 0));
+      e.target.value = settings.lowStock; save('bunni.settings', settings); renderGrid();
+    });
+    $('#stockAlertOk').addEventListener('click', () => { $('#stockAlert').hidden = true; });
     $('#setPagers').addEventListener('change', (e) => {
       settings.pagers = Math.min(99, Math.max(0, parseInt(e.target.value, 10) || 0));
       e.target.value = settings.pagers; save('bunni.settings', settings); renderPagers();
