@@ -49,11 +49,19 @@ function report(day, list, stock) {
     qty[l.name] = (qty[l.name] || 0) + Number(l.qty || 0);
     amt[l.name] = (amt[l.name] || 0) + Number(l.qty || 0) * Number(l.price || 0);
   }
+  // ربح الأصناف اللي انحفظ سعر شرائها على سطر الطلب
+  let profit = 0, costed = 0;
+  for (const o of ok) for (const l of o.items || []) {
+    if (l.cost === undefined || l.cost === null) continue;
+    profit += Number(l.qty || 0) * (Number(l.price || 0) - Number(l.cost)); costed += Number(l.qty || 0);
+  }
   const sold = Object.entries(qty).sort((a, b) => b[1] - a[1]);
   if (sold.length) {
     lines.push('', `📦 الأصناف المباعة (${sold.reduce((t, [, q]) => t + q, 0)} قطعة)`);
     for (const [n, q] of sold) lines.push(`• ${n}: ${q} — ${L.fmt(amt[n])} ر.س`);
   }
+
+  if (costed) lines.push('', `💹 ربح الحلا: ${L.fmt(profit)} ر.س (${costed} قطعة لها سعر شراء)`);
 
   const st = Object.values(stock || {});
   if (st.length) {

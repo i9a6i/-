@@ -94,6 +94,24 @@
         </div>
       </div>
       <div class="stats" id="stats"></div>
+      <section class="profit">
+        <div class="profit-head">
+          <h3 data-i18n>ربح الحلا</h3>
+          <select id="profitSpan" class="input small">
+            <option value="1" data-i18n>اليوم</option>
+            <option value="7" data-i18n>آخر 7 أيام</option>
+            <option value="30" data-i18n>آخر 30 يوم</option>
+          </select>
+        </div>
+        <div class="profit-table">
+          <table class="stack">
+            <thead><tr><th data-i18n>الصنف</th><th data-i18n>المباع</th><th data-i18n>المبيعات</th><th data-i18n>الربح</th></tr></thead>
+            <tbody id="profitRows"></tbody>
+          </table>
+        </div>
+        <p class="profit-total" id="profitTotal"></p>
+        <p class="hint" id="profitNone"></p>
+      </section>
       <div class="orders" id="ordersList"></div>
     </div>
   </main>
@@ -149,8 +167,8 @@
         </div>
       </div>
 
-      <h2 data-i18n>مخزون الحلا</h2>
-      <p class="hint" data-i18n>اكتب عدد القطع الموجودة لكل حلا (من الصينية). ينقص تلقائياً مع كل طلب، وإذا وصل صفر يظهر "نفذ" ولا يمكن طلبه. اتركه فاضي = غير محدود.</p>
+      <h2 data-i18n>الحلا: المخزون وسعر الشراء</h2>
+      <p class="hint" data-i18n>اكتب لكل حلا عدد القطع (من الصينية) وسعر شرائه. العدد ينقص مع كل طلب ويظهر "نفذ" عند الصفر. سعر الشراء يحسب الربح في صفحة الطلبات. اتركه فاضي = غير محدود.</p>
       <label class="row"><span data-i18n>نبّهني لما يبقى من الحلا</span> <input id="setLowStock" class="input small" type="number" inputmode="numeric" min="0" max="50"></label>
       <div class="menu-edit" id="stockEdit"></div>
 

@@ -295,3 +295,35 @@ html[dir=ltr] .lang-btn { order: -1; }
 .stock-alert #stockAlertBody { font-size: 19px; font-weight: 800; display: grid; gap: 6px; }
 .stock-alert .primary { margin-top: 6px; }
 @media (max-width: 760px) { .stock-bar { margin: 6px 10px 0; font-size: 13px; } }
+
+/* سعر الشراء والربح */
+.stock-row .input.cost { width: 84px; }
+.stock-row .n small { margin-inline-start: 4px; }
+.stock-row .margin { display: block; color: #2f7d4f; font-weight: 700; font-size: 13px; }
+.stock-row .margin.thin { color: #b3261e; }
+.profit { background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 0 0 14px; }
+.profit-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.profit-head h3 { margin: 0; font-size: 18px; }
+.profit-head .input.small { width: auto; }
+.profit-table { overflow-x: auto; }
+.profit table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 15px; }
+.profit th { text-align: start; color: var(--muted); font-weight: 600; font-size: 13px; padding: 6px 8px; border-bottom: 1.5px solid var(--line); }
+.profit td { padding: 7px 8px; border-bottom: 1px solid var(--line); }
+.profit td.num, .profit th:not(:first-child) { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.profit td.na { color: var(--muted); font-size: 13px; }
+.profit-total { margin: 8px 0 0; font-weight: 800; }
+@media (max-width: 600px) {
+  .stock-row { flex-wrap: wrap; }
+  .stock-row .n { flex-basis: 100%; }
+  .profit .stack thead { display: none; }
+  .profit .stack tr { display: grid; padding-block: 8px; border-bottom: 1px solid var(--line); }
+  .profit .stack td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 2px 0; text-align: start; }
+  .profit .stack td::before { content: attr(data-l); color: var(--muted); font-size: 13px; }
+  .profit .stack td.empty::before { content: none; }
+}
+.stock-head { color: var(--muted); font-size: 13px; font-weight: 700; padding-bottom: 4px; }
+.stock-head .n { font-weight: 700; }
+.stock-head .h-add { width: 102px; text-align: center; }
+.stock-head .h-col { width: 90px; text-align: center; }
+.stock-head .h-col:last-child { width: 84px; }
+@media (max-width: 600px) { .stock-head .n { flex-basis: auto; } .stock-head .h-add { display: none; } }

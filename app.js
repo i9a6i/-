@@ -90,7 +90,12 @@
     'الطلبات مطابقة للسحابة': 'Orders match the cloud',
     'المبلغ المستلم': 'Cash received', 'الباقي للزبون': 'Change due', 'مضبوط': 'Exact', 'ناقص {n}': 'Short {n}',
     'المستلم': 'Received', 'الباقي': 'Change',
-    'كاش + شبكة': 'Cash + Card', 'قرب يخلص': 'Running low', 'تنبيه: حلا نفذ': 'Alert: dessert sold out',
+    'كاش + شبكة': 'Cash + Card', 'شراء': 'Cost', 'سعر الشراء': 'Purchase price', 'ربح {p} ر.س ({r}%)': 'Profit {p} SAR ({r}%)',
+    'الحلا: المخزون وسعر الشراء': 'Desserts: stock & purchase price', 'الصنف': 'Item', 'إضافة': 'Add', 'المباع': 'Sold', 'المبيعات': 'Sales', 'الربح': 'Profit',
+    'بدون سعر شراء': 'no cost set', 'ما انباع حلا في هذي الفترة': 'No desserts sold in this period', '{q} قطعة — مبيعات {s} ر.س': '{q} pieces — sales {s} SAR',
+    'ربح {p} ر.س': 'profit {p} SAR', '(للأصناف اللي لها سعر شراء)': '(items with a purchase price)', 'ما انباع: {n}': 'Not sold: {n}',
+    'ربح الحلا': 'Dessert profit', 'اليوم': 'This day', 'آخر 7 أيام': 'Last 7 days', 'آخر 30 يوم': 'Last 30 days',
+    'اكتب لكل حلا عدد القطع (من الصينية) وسعر شرائه. العدد ينقص مع كل طلب ويظهر "نفذ" عند الصفر. سعر الشراء يحسب الربح في صفحة الطلبات. اتركه فاضي = غير محدود.': 'For each dessert enter the pieces on hand and its purchase price. The count drops with every order and shows "Sold out" at zero; the purchase price calculates profit on the Orders page. Empty = unlimited.', 'قرب يخلص': 'Running low', 'تنبيه: حلا نفذ': 'Alert: dessert sold out',
     'تنبيه: الحلا قرب يخلص': 'Alert: dessert running low', '{n} نفذ — باقي 0': '{n} is sold out — 0 left',
     '{n}: باقي {k} فقط': '{n}: only {k} left', 'تمام': 'OK', 'نبّهني لما يبقى من الحلا': 'Alert me when a dessert is down to', 'نفذ': 'Sold out', 'متبقي {n}': '{n} left', 'باقي {n}': '{n} left', '{n} نفذ': '{n} is sold out',
     'ما بقي من {n} إلا {k}': 'Only {k} {n} left', 'الكمية': 'Quantity', 'غير محدود': 'unlimited',
@@ -261,6 +266,10 @@
     save('bunni.stock', stock);
     queue('stock', { stock: stockSnapshot(), text, soldOut, silent });
   }
+
+  // سعر الشراء لكل حلا { id: ريال }. يُنسخ على سطر الطلب وقت البيع حتى يبقى ربح الطلبات القديمة صحيحاً لو تغيّر السعر.
+  const costs = load('bunni.cost', {});
+  const costOf = (id) => (Object.prototype.hasOwnProperty.call(costs, id) ? costs[id] : null);
 
   const lowLimit = () => Math.max(0, parseInt(settings.lowStock, 10) || 0);
 
@@ -495,7 +504,7 @@
       no: nextSeq(true),
       ts: Date.now(),
       day: dayKey(),
-      items: cart.map((l) => ({ ...l })),
+      items: cart.map((l) => (costOf(l.id) !== null ? { ...l, cost: costOf(l.id) } : { ...l })),
       sub: tot.sub, disc: tot.disc, total: tot.total,
       pay, note: $('#orderNote').value.trim(),
       pager: $('#pager').value || '',
@@ -758,6 +767,45 @@
   }
 
   // ---------- الطلبات ----------
+  // تقرير الحلا: المبيع والربح لكل صنف خلال الفترة المختارة، والأصناف اللي ما انباعت
+  function renderProfit(day) {
+    const span = +($('#profitSpan').value || 1);
+    const end = new Date(day + 'T12:00:00');
+    const days = new Set(Array.from({ length: span }, (_, i) => dayKey(new Date(end.getTime() - i * 864e5))));
+    const sweets = window.MENU.filter((m) => STOCK_CATS.includes(m.cat));
+    const ids = new Set(sweets.map((m) => m.id));
+    const rows = {};
+    for (const o of orders) {
+      if (o.void || !days.has(o.day)) continue;
+      for (const l of o.items) {
+        if (!ids.has(l.id)) continue;
+        const r = (rows[l.id] ||= { qty: 0, sales: 0, cost: 0, known: true });
+        const c = l.cost ?? costOf(l.id);
+        r.qty += l.qty; r.sales += l.qty * l.price;
+        if (c === null || c === undefined) r.known = false; else r.cost += l.qty * c;
+      }
+    }
+    const nm = (id) => { const m = sweets.find((x) => x.id === id); return m ? itemName(m) : id; };
+    const list = Object.entries(rows).sort((a, b) => b[1].qty - a[1].qty);
+    const tb = $('#profitRows'); tb.replaceChildren();
+    let tq = 0, ts = 0, tp = 0, allKnown = true;
+    for (const [id, r] of list) {
+      tq += r.qty; ts += r.sales; if (r.known) tp += r.sales - r.cost; else allKnown = false;
+      tb.append(el('tr', {}, [
+        el('td', { text: nm(id), 'data-l': t('الصنف') }),
+        el('td', { class: 'num', text: r.qty, 'data-l': t('المباع') }),
+        el('td', { class: 'num', text: money(r.sales), 'data-l': t('المبيعات') }),
+        el('td', { class: 'num' + (r.known ? '' : ' na'), text: r.known ? money(r.sales - r.cost) : t('بدون سعر شراء'), 'data-l': t('الربح') }),
+      ]));
+    }
+    if (!list.length) tb.append(el('tr', {}, [el('td', { colspan: 4, class: 'empty', text: t('ما انباع حلا في هذي الفترة') })]));
+    $('#profitTotal').textContent = list.length
+      ? t('{q} قطعة — مبيعات {s} ر.س', { q: tq, s: money(ts) }) + (tp || allKnown ? ' — ' + t('ربح {p} ر.س', { p: money(tp) }) + (allKnown ? '' : ' ' + t('(للأصناف اللي لها سعر شراء)')) : '')
+      : '';
+    const none = sweets.filter((m) => !rows[m.id] && !(overrides[m.id] || {}).hidden).map((m) => itemName(m));
+    $('#profitNone').textContent = none.length ? t('ما انباع: {n}', { n: none.join('، ') }) : '';
+  }
+
   function renderOrders() {
     const day = $('#ordersDate').value || dayKey();
     const list = orders.filter((o) => o.day === day).sort((a, b) => b.ts - a.ts);
@@ -769,6 +817,8 @@
     stat(t('إجمالي المبيعات'), money(sum(ok)) + ' ' + t('ر.س'));
     stat(t('كاش'), money(ok.reduce((s, o) => s + payParts(o).cash, 0)) + ' ' + t('ر.س'));
     stat(t('شبكة'), money(ok.reduce((s, o) => s + payParts(o).card, 0)) + ' ' + t('ر.س'));
+
+    renderProfit(day);
 
     const box = $('#ordersList'); box.replaceChildren();
     if (!list.length) box.append(el('div', { class: 'empty', text: t('لا توجد طلبات في هذا اليوم') }));
@@ -845,6 +895,10 @@
 
   function renderStockEdit() {
     const box = $('#stockEdit'); box.replaceChildren();
+    box.append(el('div', { class: 'me-row stock-row stock-head' }, [
+      el('span', { class: 'n', text: t('الصنف') }), el('span', { class: 'h-add', text: t('إضافة') }),
+      el('span', { class: 'h-col', text: t('الكمية') }), el('span', { class: 'h-col', text: t('سعر الشراء') }),
+    ]));
     for (const m of items().filter((x) => STOCK_CATS.includes(x.cat))) {
       const inp = el('input', { class: 'input', type: 'number', min: '0', step: '1', inputmode: 'numeric', placeholder: '∞', value: tracked(m.id) ? stock[m.id] : '', 'aria-label': t('الكمية') });
       const commit = () => {
@@ -856,7 +910,24 @@
       };
       const plus = (k) => el('button', { class: 'secondary small', text: '+' + k, onclick: () => { inp.value = (tracked(m.id) ? stock[m.id] : 0) + k; commit(); } });
       inp.addEventListener('change', commit);
-      const row = el('div', { class: 'me-row stock-row' + (tracked(m.id) && stock[m.id] <= 0 ? ' out' : '') }, [el('span', { class: 'n', text: itemName(m) }), plus(5), plus(15), inp]);
+      const cost = el('input', { class: 'input cost', type: 'number', min: '0', step: '0.5', inputmode: 'decimal', placeholder: t('شراء'), value: costOf(m.id) ?? '', 'aria-label': t('سعر الشراء') });
+      const margin = el('small', { class: 'margin' });
+      const showMargin = () => {
+        const c = costOf(m.id);
+        margin.textContent = c === null ? '' : t('ربح {p} ر.س ({r}%)', { p: money(m.price - c), r: Math.round((m.price - c) / m.price * 100) });
+        margin.className = 'margin' + (c !== null && (m.price - c) / m.price < 0.3 ? ' thin' : '');
+      };
+      cost.addEventListener('change', () => {
+        const v = cost.value.trim();
+        if (v === '') delete costs[m.id]; else costs[m.id] = Math.max(0, Math.round(+v * 100) / 100 || 0);
+        cost.value = costOf(m.id) ?? '';
+        save('bunni.cost', costs); showMargin();
+      });
+      showMargin();
+      const row = el('div', { class: 'me-row stock-row' + (tracked(m.id) && stock[m.id] <= 0 ? ' out' : '') }, [
+        el('span', { class: 'n' }, [itemName(m) + ' ', el('small', { text: money(m.price) + ' ' + t('ر.س') }), margin]),
+        plus(5), plus(15), inp, cost,
+      ]);
       box.append(row);
     }
   }
@@ -936,6 +1007,7 @@
   $('#checkout').addEventListener('click', checkout);
   $('#ordersDate').value = dayKey();
   $('#ordersDate').addEventListener('change', renderOrders);
+  $('#profitSpan').addEventListener('change', renderOrders);
   $('#exportCsv').addEventListener('click', exportCsv);
   $('#ordersCloud').addEventListener('click', async () => {
     if (!settings.cloudKey) { toast(t('فعّل السحابة من الإعدادات أولاً')); return; }
