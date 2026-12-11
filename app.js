@@ -802,7 +802,7 @@
     $('#profitTotal').textContent = list.length
       ? t('{q} قطعة — مبيعات {s} ر.س', { q: tq, s: money(ts) }) + (tp || allKnown ? ' — ' + t('ربح {p} ر.س', { p: money(tp) }) + (allKnown ? '' : ' ' + t('(للأصناف اللي لها سعر شراء)')) : '')
       : '';
-    const none = sweets.filter((m) => !rows[m.id] && !(overrides[m.id] || {}).hidden).map((m) => itemName(m));
+    const none = items().filter((m) => STOCK_CATS.includes(m.cat) && !rows[m.id] && !m.hidden).map((m) => itemName(m));
     $('#profitNone').textContent = none.length ? t('ما انباع: {n}', { n: none.join('، ') }) : '';
   }
 
@@ -899,7 +899,7 @@
       el('span', { class: 'n', text: t('الصنف') }), el('span', { class: 'h-add', text: t('إضافة') }),
       el('span', { class: 'h-col', text: t('الكمية') }), el('span', { class: 'h-col', text: t('سعر الشراء') }),
     ]));
-    for (const m of items().filter((x) => STOCK_CATS.includes(x.cat))) {
+    for (const m of items().filter((x) => STOCK_CATS.includes(x.cat) && !x.hidden)) {
       const inp = el('input', { class: 'input', type: 'number', min: '0', step: '1', inputmode: 'numeric', placeholder: '∞', value: tracked(m.id) ? stock[m.id] : '', 'aria-label': t('الكمية') });
       const commit = () => {
         const v = inp.value.trim();
