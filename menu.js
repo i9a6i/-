@@ -60,7 +60,7 @@ window.MENU = [
   { id: 'f-granola', en: 'Granola', cat: 'food', name: 'جرانولا', price: 11, img: 'illus/f-granola.jpg' },
   { id: 'f-sandwich', en: 'Sandwich', cat: 'food', name: 'ساندويش', price: 12, img: 'illus/f-sandwich.jpg' },
   { id: 'f-danish-cheese', en: 'Cheese Danish', icon: '🥐', cat: 'bakery', name: 'دانيش جبنة', price: 14, img: 'illus/f-danish-cheese.jpg' },
-  { id: 'f-almond-croissant', en: 'Almond Croissant', icon: '🥐', cat: 'bakery', name: 'كروسان اللوز', price: 15 },
-  { id: 'f-choco-croissant', en: 'Chocolate Croissant', icon: '🥐', cat: 'bakery', name: 'كروسان شوكلا', price: 13 },
-  { id: 'f-smoked-turkey', en: 'Smoked Turkey Croissant', icon: '🥪', cat: 'bakery', name: 'تيركي مدخن', price: 16 },
+  { id: 'f-almond-croissant', en: 'Almond Croissant', icon: '🥐', cat: 'bakery', name: 'كروسان اللوز', price: 15, img: 'illus/f-almond-croissant.jpg' },
+  { id: 'f-choco-croissant', en: 'Chocolate Croissant', icon: '🥐', cat: 'bakery', name: 'كروسان شوكلا', price: 13, img: 'illus/f-choco-croissant.jpg' },
+  { id: 'f-smoked-turkey', en: 'Smoked Turkey Croissant', icon: '🥪', cat: 'bakery', name: 'تيركي مدخن', price: 16, img: 'illus/f-smoked-turkey.jpg' },
 ];
