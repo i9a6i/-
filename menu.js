@@ -40,7 +40,7 @@ window.MENU = [
   { id: 's-cheese-madrid', en: 'Cheese Madrid', cat: 'sweet', name: 'تشيز مدريد', price: 15, img: 'illus/s-cheese-madrid.jpg' },
   { id: 's-oreo', en: 'Oreo Dessert', cat: 'sweet', name: 'حلا الأوريو', price: 15, img: 'illus/s-oreo.jpg' },
   { id: 's-nutella', en: 'Nutella Dessert', cat: 'sweet', name: 'حلا النوتيلا', price: 15, img: 'illus/s-nutella.jpg' },
-  { id: 's-pecan', hidden: true, en: 'Pecan Dessert', cat: 'sweet', name: 'حلا البيكان', price: 15, img: 'illus/s-pecan.jpg' },
+  { id: 's-pecan', en: 'Pecan Dessert', cat: 'sweet', name: 'حلا البيكان', price: 15, img: 'illus/s-pecan.jpg' },
   { id: 's-cloud', en: 'Cloud Dessert', cat: 'sweet', name: 'حلا السحابة', price: 15, img: 'illus/s-cloud.jpg' },
   { id: 's-milk-cake', hidden: true, en: 'Milk Cake', cat: 'sweet', name: 'كيكة حليب', price: 15, img: 'illus/s-milk-cake.jpg' },
   { id: 's-basbousa', en: 'Basbousa', cat: 'sweet', name: 'بسبوسة', price: 15, img: 'illus/s-basbousa.jpg' },
