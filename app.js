@@ -54,7 +54,7 @@
     'مزامنة الآن وعرض السجل': 'Sync now & show log', 'تيليجرام': 'Telegram', 'ربط تيليجرام': 'Link Telegram',
     'رسالة تجريبية': 'Test message', 'إرسال ملخص اليوم': "Send today's summary", 'الأصناف والأسعار': 'Items & prices',
     'غيّر السعر أو أخفِ الصنف مؤقتاً. التغييرات تُحفظ على هذا الجهاز وفي السحابة.': 'Change a price or hide an item temporarily. Changes are saved on this device and in the cloud.',
-    'ر.س': 'SAR', 'الكل': 'All', 'حار': 'Hot', 'بارد': 'Cold', 'اضغط على صنف لإضافته': 'Tap an item to add it',
+    'ر.س': 'SAR', 'الكل': 'All', 'فطور': 'Breakfast', 'مخبوزات': 'Bakery', 'حار': 'Hot', 'بارد': 'Cold', 'اضغط على صنف لإضافته': 'Tap an item to add it',
     'إنقاص': 'Decrease', 'زيادة': 'Increase', 'بدون بيجر': 'No pager', 'بيجر {n}': 'Pager {n}',
     'تعذّر حفظ الطلب على الجهاز — تحقق من مساحة التخزين': 'Could not save the order on this device — check storage space',
     'رمز السحابة غير صحيح': 'Wrong cloud key', 'التخزين السحابي غير مفعّل بعد': 'Cloud storage is not set up yet',
@@ -347,7 +347,7 @@
         : el('div', { class: 'pic ph ' + m.cat }, [
             el('span', { class: 'gfx', text: m.icon || (m.cat === 'cold' ? '🧊' : '☕') }),
             el('img', { src: 'img/logo.png', alt: '' }),
-            el('small', { text: t(m.cat === 'cold' ? 'بارد' : 'حار') }),
+            m.cat === 'hot' || m.cat === 'cold' ? el('small', { text: t(m.cat === 'cold' ? 'بارد' : 'حار') }) : null,
           ]);
       const left = tracked(m.id) ? stock[m.id] : null;
       const out = left !== null && left <= 0;

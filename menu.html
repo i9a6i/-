@@ -74,8 +74,9 @@
   const SECTIONS = [
     { cat: 'hot', name: 'حار', en: 'HOT' },
     { cat: 'cold', name: 'بارد', en: 'ICED' },
-    { cat: 'food', name: 'فطور', en: 'BREAKFAST' },
     { cat: 'sweet', name: 'حلا', en: 'DESSERTS' },
+    { cat: 'food', name: 'فطور', en: 'BREAKFAST' },
+    { cat: 'bakery', name: 'مخبوزات', en: 'BAKERY' },
   ];
   const money = (n) => (Math.round(n * 100) % 100 ? n.toFixed(2) : String(Math.round(n)));
   const el = (tag, props = {}, kids = []) => {
