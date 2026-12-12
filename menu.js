@@ -52,7 +52,7 @@ window.MENU = [
   { id: 's-kinder', en: 'Kinder Cookies', cat: 'sweet', name: 'كوكيز كندر', price: 9, img: 'illus/s-kinder.jpg' },
   { id: 's-cookies', hidden: true, en: 'Cookies', cat: 'sweet', name: 'كوكيز', price: 8, img: 'illus/s-cookies.jpg' },
   { id: 's-brownie', en: 'Brownie', cat: 'sweet', name: 'براوني', price: 8, img: 'illus/s-brownie.jpg' },
-  { id: 's-cheese-pudding', en: 'Cheese Pudding Dessert', cat: 'sweet', name: 'حلا تشيز البودنق', price: 15, img: 'illus/s-cheese-pudding.jpg' },
+  { id: 's-cheese-pudding', hidden: true, en: 'Cheese Pudding Dessert', cat: 'sweet', name: 'حلا تشيز البودنق', price: 15, img: 'illus/s-cheese-pudding.jpg' },
   { id: 's-om-ali', hidden: true, en: 'Om Ali Dessert', cat: 'sweet', name: 'حلا أم علي', price: 12, img: 'illus/s-om-ali.jpg' },
   // FOOD
   { id: 'f-benibrik', en: 'Bunni Brik', cat: 'food', name: 'بني بريك', price: 18, img: 'illus/f-benibrik.jpg' },
