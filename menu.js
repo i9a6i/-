@@ -60,4 +60,6 @@ window.MENU = [
   { id: 'f-sandwich', en: 'Sandwich', cat: 'food', name: 'ساندويش', price: 12, img: 'illus/f-sandwich.jpg' },
   { id: 'f-danish-cheese', en: 'Cheese Danish', icon: '🥐', cat: 'food', name: 'دانيش جبنة', price: 14, img: 'illus/f-danish-cheese.jpg' },
   { id: 'f-almond-croissant', en: 'Almond Croissant', icon: '🥐', cat: 'food', name: 'كروسان اللوز', price: 15 },
+  { id: 'f-choco-croissant', en: 'Chocolate Croissant', icon: '🥐', cat: 'food', name: 'كروسان شوكلا', price: 13 },
+  { id: 'f-smoked-turkey', en: 'Smoked Turkey Croissant', icon: '🥪', cat: 'food', name: 'تيركي مدخن', price: 16 },
 ];
