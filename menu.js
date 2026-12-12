@@ -35,7 +35,7 @@ window.MENU = [
   { id: 'c-redeye', en: 'Red Eye', icon: '⚡', cat: 'cold', name: 'ريد آي', price: 22, img: 'illus/c-redeye.jpg' },
   { id: 'c-water', en: 'Water', icon: '💧', cat: 'cold', name: 'موية', price: 1 },
   // SWEETS
-  { id: 's-brownie-madrid', hidden: true, en: 'Brownie Madrid', cat: 'sweet', name: 'حلا براوني مدريد', price: 15, img: 'illus/s-brownie-madrid.jpg' },
+  { id: 's-brownie-madrid', en: 'Brownie Madrid', cat: 'sweet', name: 'حلا براوني مدريد', price: 15, img: 'illus/s-brownie-madrid.jpg' },
   { id: 's-goldest', en: 'Goldest', cat: 'sweet', name: 'جولدست', price: 15, img: 'illus/s-goldest.jpg' },
   { id: 's-cheese-madrid', en: 'Cheese Madrid', cat: 'sweet', name: 'تشيز مدريد', price: 15, img: 'illus/s-cheese-madrid.jpg' },
   { id: 's-oreo', en: 'Oreo Dessert', cat: 'sweet', name: 'حلا الأوريو', price: 15, img: 'illus/s-oreo.jpg' },
@@ -44,7 +44,7 @@ window.MENU = [
   { id: 's-cloud', en: 'Cloud Dessert', cat: 'sweet', name: 'حلا السحابة', price: 15, img: 'illus/s-cloud.jpg' },
   { id: 's-milk-cake', hidden: true, en: 'Milk Cake', cat: 'sweet', name: 'كيكة حليب', price: 15, img: 'illus/s-milk-cake.jpg' },
   { id: 's-basbousa', en: 'Basbousa', cat: 'sweet', name: 'بسبوسة', price: 15, img: 'illus/s-basbousa.jpg' },
-  { id: 's-crunchy', hidden: true, en: 'Crunchy Chocolate', cat: 'sweet', name: 'كرانشي تشوكليت', price: 15, img: 'illus/s-crunchy.jpg' },
+  { id: 's-crunchy', en: 'Crunchy Chocolate', cat: 'sweet', name: 'كرانشي تشوكليت', price: 15, img: 'illus/s-crunchy.jpg' },
   { id: 's-ivy', en: 'Ivy Sweet', cat: 'sweet', name: 'إيفاي سويت', price: 14, img: 'illus/s-ivy.jpg' },
   { id: 's-jawza', hidden: true, en: 'Jawza Dessert', cat: 'sweet', name: 'حلا الجوزاء', price: 16, img: 'illus/s-jawza.jpg' },
   { id: 's-glory', en: 'Glory Classic', cat: 'sweet', name: 'قلوري كلاسيك', price: 14, img: 'illus/s-glory.jpg' },
@@ -52,7 +52,7 @@ window.MENU = [
   { id: 's-kinder', en: 'Kinder Cookies', cat: 'sweet', name: 'كوكيز كندر', price: 9, img: 'illus/s-kinder.jpg' },
   { id: 's-cookies', hidden: true, en: 'Cookies', cat: 'sweet', name: 'كوكيز', price: 8, img: 'illus/s-cookies.jpg' },
   { id: 's-brownie', en: 'Brownie', cat: 'sweet', name: 'براوني', price: 8, img: 'illus/s-brownie.jpg' },
-  { id: 's-cheese-pudding', hidden: true, en: 'Cheese Pudding Dessert', cat: 'sweet', name: 'حلا تشيز البودنق', price: 15, img: 'illus/s-cheese-pudding.jpg' },
+  { id: 's-cheese-pudding', en: 'Cheese Pudding Dessert', cat: 'sweet', name: 'حلا تشيز البودنق', price: 15, img: 'illus/s-cheese-pudding.jpg' },
   { id: 's-om-ali', hidden: true, en: 'Om Ali Dessert', cat: 'sweet', name: 'حلا أم علي', price: 12, img: 'illus/s-om-ali.jpg' },
   // FOOD
   { id: 'f-benibrik', en: 'Bunni Brik', cat: 'food', name: 'بني بريك', price: 18, img: 'illus/f-benibrik.jpg' },
