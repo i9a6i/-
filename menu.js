@@ -58,4 +58,6 @@ window.MENU = [
   { id: 'f-benibrik', en: 'Bunni Brik', cat: 'food', name: 'بني بريك', price: 18, img: 'illus/f-benibrik.jpg' },
   { id: 'f-granola', en: 'Granola', cat: 'food', name: 'جرانولا', price: 11, img: 'illus/f-granola.jpg' },
   { id: 'f-sandwich', en: 'Sandwich', cat: 'food', name: 'ساندويش', price: 12, img: 'illus/f-sandwich.jpg' },
+  { id: 'f-danish-cheese', en: 'Cheese Danish', icon: '🥐', cat: 'food', name: 'دانيش جبنة', price: 14, img: 'illus/f-danish-cheese.jpg' },
+  { id: 'f-almond-croissant', en: 'Almond Croissant', icon: '🥐', cat: 'food', name: 'كروسان اللوز', price: 15 },
 ];
