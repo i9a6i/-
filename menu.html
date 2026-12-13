@@ -112,13 +112,23 @@
   }
 
   // ?auto في الرابط: تمرير تلقائي بطيء من فوق لتحت ثم يرجع للبداية (لشاشة عرض ثابتة)
+  // التمرير التلقائي يقف أول ما يلمس أحد الشاشة أو يمرّر، ويرجع بعد 30 ثانية بدون لمس
   if (new URLSearchParams(location.search).has('auto')) {
-    let paused = 0;
+    const IDLE = 30000;
+    let paused = 0, lastTouch = 0, ours = false;
+    const stop = () => { lastTouch = Date.now(); };
+    ['touchstart', 'pointerdown', 'wheel', 'keydown'].forEach((e) => addEventListener(e, stop, { passive: true }));
+    addEventListener('scroll', () => { if (!ours) stop(); }, { passive: true });
     setInterval(() => {
+      if (Date.now() - lastTouch < IDLE) return;
       if (paused > 0) { paused--; return; }
       const end = document.documentElement.scrollHeight - innerHeight;
-      if (scrollY >= end - 2) { paused = 120; setTimeout(() => scrollTo({ top: 0, behavior: 'smooth' }), 4000); return; }
-      scrollBy(0, 1);
+      if (scrollY >= end - 2) {
+        paused = 120;
+        setTimeout(() => { if (Date.now() - lastTouch >= IDLE) { ours = true; scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => (ours = false), 1500); } }, 4000);
+        return;
+      }
+      ours = true; scrollBy(0, 1); requestAnimationFrame(() => (ours = false));
     }, 30);
   }
 
