@@ -49,7 +49,7 @@ window.MENU = [
   { id: 's-ivy', en: 'Ivy Sweet', cat: 'sweet', name: 'إيفاي سويت', price: 14, img: 'illus/s-ivy.jpg' },
   { id: 's-jawza', hidden: true, en: 'Jawza Dessert', cat: 'sweet', name: 'حلا الجوزاء', price: 16, img: 'illus/s-jawza.jpg' },
   { id: 's-glory', en: 'Glory Classic', cat: 'sweet', name: 'قلوري كلاسيك', price: 14, img: 'illus/s-glory.jpg' },
-  { id: 's-koja', hidden: true, en: 'Sweet Koja', cat: 'sweet', name: 'سويت كوجا', price: 14, img: 'illus/s-koja.jpg' },
+  { id: 's-koja', en: 'Sweet Koja', cat: 'sweet', name: 'سويت كوجا', price: 14, img: 'illus/s-koja.jpg' },
   { id: 's-kinder', en: 'Kinder Cookies', cat: 'sweet', name: 'كوكيز كندر', price: 9, img: 'illus/s-kinder.jpg' },
   { id: 's-cookies', hidden: true, en: 'Cookies', cat: 'sweet', name: 'كوكيز', price: 8, img: 'illus/s-cookies.jpg' },
   { id: 's-brownie', en: 'Brownie', cat: 'sweet', name: 'براوني', price: 8, img: 'illus/s-brownie.jpg' },
